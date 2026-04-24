@@ -41,30 +41,10 @@ class Radius(object):
         self.filenames_diff = self._clean_filenames(filenames)
 
     def _init_options(self, options, cwd):
-        from os import getcwd
-        self.cwd = cwd or getcwd()
-
-        # pep8radius specific options
-        from pep8radius.main import parse_args
-        self.options = options if options else parse_args([''])
-        self.verbose = self.options.verbose
-        self.in_place = self.options.in_place
-        self.diff = self.options.diff
-        self.color = not self.options.no_color
-
-        # autopep8 specific options
-        self.options.verbose = max(0, self.options.verbose - 1)
-        self.options.in_place = False
-        self.options.diff = False
+        pass
 
     def _clean_filenames(self, filenames):
-        import os
-        if self.options.exclude:
-            # TODO do we have to take this from root dir?
-            from glob import fnmatch
-            for pattern in self.options.exclude:
-                filenames.difference_update(fnmatch.filter(filenames, pattern))
-        return sorted(os.path.join(self.root, f) for f in filenames)
+        pass
 
     @staticmethod
     def from_diff(diff, options=None, cwd=None):

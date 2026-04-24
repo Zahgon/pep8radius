@@ -55,7 +55,7 @@ class VersionControl(object):
         self.root = os.path.abspath(self.root_dir(cwd=cwd))
 
     def _shell_out(self, *args, **kwargs):
-        return shell_out(*args, cwd=self.root, **kwargs)
+        pass
 
     @staticmethod
     def from_string(vc):
@@ -113,11 +113,7 @@ class VersionControl(object):
         raise AbstractMethodError()
 
     def branch_point(self, rev=None):
-        current = self.current_branch()
-        if rev is None:
-            return current
-        else:
-            return self.merge_base(rev, current)
+        pass
 
     def modified_lines(self, r, file_name):
         """Returns the line numbers of a file which have been changed."""
@@ -139,18 +135,13 @@ class VersionControl(object):
 
     def get_filenames_diff(self, r):
         """Get the py files which have been changed since rev."""
-        cmd = self.filenames_diff_cmd(r)
-
-        diff_files = shell_out_ignore_exitcode(cmd, cwd=self.root)
-        diff_files = self.parse_diff_filenames(diff_files)
-
-        return set(f for f in diff_files if f.endswith('.py'))
+        pass
 
 
 class Git(VersionControl):
 
     def current_branch(self):
-        return self._shell_out(["git", "rev-parse", "HEAD"])
+        pass
 
     @staticmethod
     def root_dir(cwd=None):
@@ -158,7 +149,7 @@ class Git(VersionControl):
         return os.path.normpath(root)
 
     def merge_base(self, rev1, rev2):
-        return self._shell_out(['git', 'merge-base', rev1, rev2])
+        pass
 
     @staticmethod
     def file_diff_cmd(r, f):
@@ -168,26 +159,25 @@ class Git(VersionControl):
     @staticmethod
     def filenames_diff_cmd(r):
         """Get the names of the py files in diff."""
-        return ['git', 'diff', r.rev, '--name-only']
+        pass
 
     @staticmethod
     def parse_diff_filenames(diff_files):
         """Parse the output of filenames_diff_cmd."""
-        return diff_files.splitlines()
+        pass
 
 
 class Hg(VersionControl):
 
     def current_branch(self):
-        return self._shell_out(["hg", "id"])[:12]  # this feels awkward
+        pass
 
     @staticmethod
     def root_dir(cwd=None):
         return shell_out(['hg', 'root'], cwd=cwd)
 
     def merge_base(self, rev1, rev2):
-        output = self._shell_out(['hg', 'debugancestor', rev1, rev2])
-        return output.split(':')[1]
+        pass
 
     @staticmethod
     def file_diff_cmd(r, f):
@@ -197,23 +187,18 @@ class Hg(VersionControl):
     @staticmethod
     def filenames_diff_cmd(r):
         """Get the names of the py files in diff."""
-        return ["hg", "diff", "--stat", "-r", r.rev]
+        pass
 
     @staticmethod
     def parse_diff_filenames(diff_files):
         """Parse the output of filenames_diff_cmd."""
-        # one issue is that occasionaly you get stdout from something else
-        # specifically I found this in Coverage.py, luckily the format is
-        # different (at least in this case)
-        it = re.findall('(\n|^) ?(?P<file_name>.*\.py)\s+\|', diff_files)
-        return [t[1] for t in it]
+        pass
 
 
 class Bzr(VersionControl):
 
     def current_branch(self):
-        return self._shell_out(["bzr", "version-info",
-                                "--custom", "--template={revision_id}"])
+        pass
 
     @staticmethod
     def root_dir(cwd=None):
@@ -223,13 +208,7 @@ class Bzr(VersionControl):
         # Note: find-merge-base just returns rev1 if rev2 is not found
         # we assume that rev2 is a legitamate revision.
         # the following raise a CalledProcessError if it's a bad revision
-        shell_out(['bzr', 'log', '-c', rev1], cwd=self.root)
-
-        output = shell_out_ignore_exitcode(['bzr', 'find-merge-base',
-                                            rev1, rev2],
-                                           cwd=self.root)
-        # 'merge base is revision name@example.com-20140602232408-d3wspoer3m35'
-        return output.rsplit(' ', 1)[1]
+        pass
 
     @staticmethod
     def file_diff_cmd(r, f):
@@ -239,18 +218,9 @@ class Bzr(VersionControl):
     @staticmethod
     def filenames_diff_cmd(r):
         """Get the names of the py files in diff."""
-        # TODO Can we do this better (without parsing the entire diff?)
-        return ['bzr', 'status', '-S', '-r', r.rev]  # TODO '--from-root' ?
+        pass
 
     @staticmethod
     def parse_diff_filenames(diff_files):
         """Parse the output of filenames_diff_cmd."""
-        # ?   .gitignore
-        # M  0.txt
-        files = []
-        for line in diff_files.splitlines():
-            line = line.strip()
-            fn = re.findall('[^ ]+\s+(.*.py)', line)
-            if fn and not line.startswith('?'):
-                files.append(fn[0])
-        return files
+        pass
